@@ -1,52 +1,51 @@
-import { useEffect } from "react";
+import { useState, useCallback } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import Splash from "@/components/Splash";
+import Navbar from "@/components/Navbar";
+import Hero from "@/components/sections/Hero";
+import DualPanel from "@/components/sections/DualPanel";
+import Belief from "@/components/sections/Belief";
+import Story from "@/components/sections/Story";
+import Ticker from "@/components/sections/Ticker";
+import WhatWeDo from "@/components/sections/WhatWeDo";
+import VisionMission from "@/components/sections/VisionMission";
+import CTA from "@/components/sections/CTA";
+import Footer from "@/components/sections/Footer";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+function App() {
+  const [splashDone, setSplashDone] = useState(false);
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
+  const handleSplashComplete = useCallback(() => {
+    setSplashDone(true);
   }, []);
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+    <div className="App grain-overlay">
+      {/* Splash overlay - always on top, removes itself */}
+      {!splashDone && <Splash onComplete={handleSplashComplete} />}
 
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      {/* Main content - always rendered, revealed when splash done */}
+      <div
+        data-testid="main-content"
+        className="min-h-screen bg-background text-foreground font-sans"
+        style={{
+          opacity: splashDone ? 1 : 0,
+          transition: "opacity 0.5s ease"
+        }}
+      >
+        <Navbar />
+        <main>
+          <Hero />
+          <DualPanel />
+          <Belief />
+          <Story />
+          <Ticker />
+          <WhatWeDo />
+          <VisionMission />
+          <CTA />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }
